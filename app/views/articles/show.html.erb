@@ -1,0 +1,60 @@
+<div class="max-w-4xl mx-auto">
+  <div class="bg-white rounded-lg shadow-lg p-8">
+    <h1 class="text-4xl font-bold text-gray-900 mb-4"><%= @article.title %></h1>
+    
+    <div class="flex items-center gap-3 mb-6 pb-4 border-b border-gray-200">
+      <div class="flex items-center gap-2">
+        <span class="text-gray-600">✍️ Por <strong><%= @article.user.email %></strong></span>
+        <% if @article.user.admin? %>
+          <span class="px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">👑 Admin</span>
+        <% elsif @article.user.moderator? %>
+          <span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">🛡️ Moderador</span>
+        <% else %>
+          <span class="px-2 py-1 text-xs font-semibold rounded-full bg-purple-100 text-purple-800">👤 Usuario</span>
+        <% end %>
+      </div>
+      <span class="text-gray-500">•</span>
+      <span class="text-gray-600">🕒 <%= @article.created_at.strftime("%d/%m/%Y a las %H:%M") %></span>
+    </div>
+
+    <div class="prose max-w-none text-gray-700 leading-relaxed mb-8">
+      <%= simple_format @article.content %>
+    </div>
+
+    <div class="flex gap-4 pt-6 border-t border-gray-200">
+      <%= link_to "← Volver a artículos", articles_path, 
+          class: "bg-gray-200 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-300 transition" %>
+      
+      <% if can? :update, @article %>
+        <%= link_to "✏️ Editar artículo", edit_article_path(@article), 
+            class: "bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition" %>
+        <% if current_user != @article.user %>
+          <span class="text-xs text-gray-500 self-center">(editando como moderador)</span>
+        <% end %>
+      <% end %>
+      
+      <% if can? :destroy, @article %>
+        <%= link_to "🗑️ Eliminar", @article, 
+              data: { turbo_method: :delete, turbo_confirm: "¿Estás seguro de eliminar este artículo?" },
+              class: "bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700 transition" %>
+      <% end %>
+    </div>
+    
+    <% if user_signed_in? && (current_user.admin? || current_user.moderator?) && current_user != @article.user %>
+      <div class="mt-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+        <p class="text-sm text-yellow-800">
+          <strong>ℹ️ Nota de moderación:</strong> 
+          Estás viendo este artículo con privilegios de 
+          <%= current_user.admin? ? "administrador" : "moderador" %>.
+          Puedes editar este contenido para moderación.
+        </p>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<style>
+  .prose p {
+    margin-bottom: 1rem;
+  }
+</style>

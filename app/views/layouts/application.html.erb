@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>BlogApp - Sistema de Blog con Autenticación</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: #f5f5f5; }
+      nav { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 1rem; color: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+      nav a { color: white; margin-right: 1.5rem; text-decoration: none; font-weight: 500; transition: opacity 0.2s; }
+      nav a:hover { opacity: 0.8; }
+      .nav-container { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; }
+      .nav-links { display: flex; align-items: center; }
+      .nav-user { display: flex; align-items: center; gap: 1rem; }
+      .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+      .notice { color: #065f46; padding: 1rem; background: #d1fae5; border-left: 4px solid #10b981; margin-bottom: 1rem; border-radius: 4px; }
+      .alert { color: #991b1b; padding: 1rem; background: #fee2e2; border-left: 4px solid #ef4444; margin-bottom: 1rem; border-radius: 4px; }
+      .article { border: 1px solid #ddd; padding: 1rem; margin-bottom: 1rem; background: white; border-radius: 8px; }
+      .article-actions a { margin-right: 0.5rem; }
+      .role-badge { 
+        padding: 0.25rem 0.75rem; 
+        border-radius: 9999px; 
+        font-size: 0.75rem; 
+        font-weight: 600;
+        display: inline-block;
+      }
+      .role-admin { background: #dbeafe; color: #1e40af; }
+      .role-moderator { background: #d1fae5; color: #065f46; }
+      .role-user { background: #e9d5ff; color: #6b21a8; }
+    </style>
+  </head>
+
+  <body>
+    <nav>
+      <div class="nav-container">
+        <div class="nav-links">
+          <%= link_to "📝 Blog App", root_path, style: "font-size: 1.25rem; font-weight: bold;" %>
+          
+          <% if user_signed_in? %>
+            <%= link_to "Artículos", articles_path %>
+            <%= link_to "Nuevo Artículo", new_article_path %>
+            <% if can? :read, :dashboard %>
+              <%= link_to "Dashboard", dashboard_path %>
+            <% end %>
+            <% if current_user.admin? || current_user.moderator? %>
+              <%= link_to "#{current_user.admin? ? '👑' : '🛡️'} Admin Panel", admin_users_path %>
+            <% end %>
+          <% else %>
+            <%= link_to "Artículos", articles_path %>
+          <% end %>
+        </div>
+        
+        <div class="nav-user">
+          <% if user_signed_in? %>
+            <span>
+              <%= current_user.email %>
+              <% if current_user.admin? %>
+                <span class="role-badge role-admin">👑 Admin</span>
+              <% elsif current_user.moderator? %>
+                <span class="role-badge role-moderator">🛡️ Moderador</span>
+              <% else %>
+                <span class="role-badge role-user">👤 Usuario</span>
+              <% end %>
+            </span>
+            <%= button_to "Cerrar Sesión", destroy_user_session_path, method: :delete, 
+                style: "background: none; border: none; color: white; cursor: pointer; font: inherit; padding: 0; text-decoration: none; margin-right: 1.5rem; font-weight: 500;",
+                data: { turbo: true } %>
+          <% else %>
+            <%= link_to "Iniciar Sesión", new_user_session_path %>
+            <%= link_to "Registrarse", new_user_registration_path %>
+          <% end %>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container">
+      <% if notice %>
+        <p class="notice"><%= notice %></p>
+      <% end %>
+      
+      <% if alert %>
+        <p class="alert"><%= alert %></p>
+      <% end %>
+
+      <%= yield %>
+    </div>
+  </body>
+</html>

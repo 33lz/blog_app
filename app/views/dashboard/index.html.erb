@@ -1,0 +1,152 @@
+<div class="container mx-auto px-4 py-8">
+  <div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-900 mb-2">Dashboard</h1>
+    <p class="text-gray-600">
+      Bienvenido, <%= current_user.email %> 
+      <% if current_user.admin? %>
+        <span class="ml-2 px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">👑 Administrador</span>
+      <% elsif current_user.moderator? %>
+        <span class="ml-2 px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">🛡️ Moderador</span>
+      <% else %>
+        <span class="ml-2 px-2 py-1 text-xs font-semibold rounded-full bg-purple-100 text-purple-800">👤 Usuario</span>
+      <% end %>
+    </p>
+  </div>
+
+  <!-- Estadísticas según rol -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+    <div class="bg-white rounded-lg shadow p-6">
+      <h3 class="text-sm text-gray-600 mb-1">Mis Artículos</h3>
+      <p class="text-3xl font-bold text-gray-900"><%= @user_articles.count %></p>
+    </div>
+    
+    <% if current_user.admin? || current_user.moderator? %>
+      <div class="bg-blue-50 rounded-lg shadow p-6">
+        <h3 class="text-sm text-blue-600 mb-1">Total Artículos</h3>
+        <p class="text-3xl font-bold text-blue-700"><%= @total_articles %></p>
+      </div>
+      
+      <div class="bg-green-50 rounded-lg shadow p-6">
+        <h3 class="text-sm text-green-600 mb-1">Total Usuarios</h3>
+        <p class="text-3xl font-bold text-green-700"><%= @total_users %></p>
+      </div>
+    <% else %>
+      <div class="bg-purple-50 rounded-lg shadow p-6">
+        <h3 class="text-sm text-purple-600 mb-1">Mis Publicaciones</h3>
+        <p class="text-3xl font-bold text-purple-700"><%= @my_articles_count || 0 %></p>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Estadísticas de roles (solo admin) -->
+  <% if current_user.admin? && @users_by_role %>
+    <div class="bg-white rounded-lg shadow p-6 mb-8">
+      <h2 class="text-xl font-bold text-gray-900 mb-4">Usuarios por Rol</h2>
+      <div class="grid grid-cols-3 gap-4">
+        <div class="text-center p-4 bg-blue-50 rounded-lg">
+          <div class="text-2xl font-bold text-blue-700"><%= @users_by_role[:admin] %></div>
+          <div class="text-sm text-blue-600">Administradores</div>
+        </div>
+        <div class="text-center p-4 bg-green-50 rounded-lg">
+          <div class="text-2xl font-bold text-green-700"><%= @users_by_role[:moderator] %></div>
+          <div class="text-sm text-green-600">Moderadores</div>
+        </div>
+        <div class="text-center p-4 bg-purple-50 rounded-lg">
+          <div class="text-2xl font-bold text-purple-700"><%= @users_by_role[:user] %></div>
+          <div class="text-sm text-purple-600">Usuarios</div>
+        </div>
+      </div>
+    </div>
+  <% end %>
+
+  <!-- Mis artículos recientes -->
+  <div class="bg-white rounded-lg shadow p-6 mb-8">
+    <h2 class="text-xl font-bold text-gray-900 mb-4">Mis Artículos Recientes</h2>
+    <% if @user_articles.any? %>
+      <ul class="divide-y divide-gray-200">
+        <% @user_articles.limit(5).each do |article| %>
+          <li class="py-3 flex justify-between items-center">
+            <div>
+              <%= link_to article.title, article, class: 'text-blue-600 hover:text-blue-800 font-medium' %>
+              <span class="text-sm text-gray-500 ml-2"><%= article.created_at.strftime("%d/%m/%Y") %></span>
+            </div>
+            <div class="flex gap-2">
+              <%= link_to 'Editar', edit_article_path(article), class: 'text-sm text-indigo-600 hover:text-indigo-800' %>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="text-gray-500">No tienes artículos aún. <%= link_to 'Crear uno ahora', new_article_path, class: 'text-blue-600 hover:text-blue-800' %></p>
+    <% end %>
+  </div>
+
+  <!-- Artículos recientes del sistema (moderadores y admins) -->
+  <% if (current_user.admin? || current_user.moderator?) && @recent_articles %>
+    <div class="bg-white rounded-lg shadow p-6 mb-8">
+      <h2 class="text-xl font-bold text-gray-900 mb-4">
+        <% if current_user.moderator? %>
+          Artículos para Moderar
+        <% else %>
+          Artículos Recientes del Sistema
+        <% end %>
+      </h2>
+      <ul class="divide-y divide-gray-200">
+        <% @recent_articles.each do |article| %>
+          <li class="py-3 flex justify-between items-center">
+            <div>
+              <%= link_to article.title, article, class: 'text-blue-600 hover:text-blue-800 font-medium' %>
+              <span class="text-sm text-gray-500 ml-2">por <%= article.user.email %></span>
+              <span class="text-sm text-gray-400 ml-2"><%= article.created_at.strftime("%d/%m/%Y") %></span>
+            </div>
+            <% if can? :update, article %>
+              <%= link_to 'Editar', edit_article_path(article), class: 'text-sm text-indigo-600 hover:text-indigo-800' %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <!-- Usuarios recientes (solo admin) -->
+  <% if current_user.admin? && @recent_users %>
+    <div class="bg-white rounded-lg shadow p-6">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-bold text-gray-900">Usuarios Recientes</h2>
+        <%= link_to 'Ver todos →', admin_users_path, class: 'text-blue-600 hover:text-blue-800 text-sm font-medium' %>
+      </div>
+      <table class="min-w-full">
+        <thead>
+          <tr class="border-b border-gray-200">
+            <th class="text-left py-2 text-sm font-medium text-gray-600">Email</th>
+            <th class="text-left py-2 text-sm font-medium text-gray-600">Rol</th>
+            <th class="text-left py-2 text-sm font-medium text-gray-600">Registrado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @recent_users.each do |user| %>
+            <tr class="border-b border-gray-100">
+              <td class="py-3 text-sm"><%= user.email %></td>
+              <td class="py-3 text-sm">
+                <% if user.admin? %>
+                  <span class="px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">Admin</span>
+                <% elsif user.moderator? %>
+                  <span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">Moderador</span>
+                <% else %>
+                  <span class="px-2 py-1 text-xs font-semibold rounded-full bg-purple-100 text-purple-800">Usuario</span>
+                <% end %>
+              </td>
+              <td class="py-3 text-sm text-gray-500"><%= user.created_at.strftime("%d/%m/%Y") %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</div>
+
+<style>
+  .container {
+    max-width: 1200px;
+  }
+</style>

@@ -1,0 +1,62 @@
+<div class="mb-6">
+  <h1 class="text-3xl font-bold text-gray-900 mb-4">Artículos del Blog</h1>
+  
+  <% if user_signed_in? && can?(:create, Article) %>
+    <div class="mb-4">
+      <%= link_to "✍️ Nuevo Artículo", new_article_path, 
+          class: "bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition inline-block" %>
+    </div>
+  <% end %>
+</div>
+
+<div id="articles" class="space-y-4">
+  <% if @articles.any? %>
+    <% @articles.each do |article| %>
+      <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition">
+        <h2 class="text-2xl font-bold text-gray-900 mb-2">
+          <%= link_to article.title, article, class: "text-blue-600 hover:text-blue-800" %>
+        </h2>
+        
+        <p class="text-gray-700 mb-4"><%= truncate(article.content, length: 200) %></p>
+        
+        <div class="flex items-center justify-between text-sm text-gray-600 mb-3">
+          <div class="flex items-center gap-2">
+            <span>📝 Por <strong><%= article.user.email %></strong></span>
+            <% if article.user.admin? %>
+              <span class="px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">👑 Admin</span>
+            <% elsif article.user.moderator? %>
+              <span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">🛡️ Moderador</span>
+            <% end %>
+          </div>
+          <span>🕒 <%= article.created_at.strftime("%d/%m/%Y a las %H:%M") %></span>
+        </div>
+        
+        <div class="flex gap-3 pt-3 border-t border-gray-200">
+          <%= link_to "Ver artículo →", article, class: "text-blue-600 hover:text-blue-800 font-medium" %>
+          
+          <% if can? :update, article %>
+            <%= link_to "✏️ Editar", edit_article_path(article), class: "text-indigo-600 hover:text-indigo-800" %>
+            <% if current_user != article.user %>
+              <span class="text-xs text-gray-500">(moderación)</span>
+            <% end %>
+          <% end %>
+          
+          <% if can? :destroy, article %>
+            <%= link_to "🗑️ Eliminar", article, 
+                  data: { turbo_method: :delete, turbo_confirm: "¿Estás seguro de eliminar este artículo?" },
+                  class: "text-red-600 hover:text-red-800" %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  <% else %>
+    <div class="bg-white rounded-lg shadow p-8 text-center">
+      <p class="text-gray-500 text-lg">No hay artículos publicados aún.</p>
+      <% if user_signed_in? && can?(:create, Article) %>
+        <p class="mt-4">
+          <%= link_to "Crear el primer artículo", new_article_path, class: "text-blue-600 hover:text-blue-800 font-medium" %>
+        </p>
+      <% end %>
+    </div>
+  <% end %>
+</div>

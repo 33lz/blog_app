@@ -1,0 +1,61 @@
+<div class="container mx-auto px-4 py-8">
+  <div class="max-w-2xl mx-auto">
+    <h1 class="text-3xl font-bold text-gray-900 mb-6">Editar Usuario</h1>
+
+    <div class="bg-white rounded-lg shadow p-6">
+      <%= form_with(model: [:admin, @user], local: true, class: 'space-y-6') do |form| %>
+        <% if @user.errors.any? %>
+          <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
+            <h2 class="font-bold mb-2"><%= pluralize(@user.errors.count, "error") %> impidieron guardar:</h2>
+            <ul class="list-disc list-inside">
+              <% @user.errors.full_messages.each do |message| %>
+                <li><%= message %></li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+
+        <div>
+          <%= form.label :email, "Email", class: 'block text-sm font-medium text-gray-700 mb-2' %>
+          <%= form.email_field :email, class: 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent' %>
+        </div>
+
+        <div>
+          <%= form.label :role, "Rol", class: 'block text-sm font-medium text-gray-700 mb-2' %>
+          <%= form.select :role, 
+              [
+                ['👤 Usuario', 'user'],
+                ['🛡️ Moderador', 'moderator'],
+                ['👑 Administrador', 'admin']
+              ],
+              {},
+              class: 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent'
+          %>
+          <p class="mt-2 text-sm text-gray-500">
+            <strong>Usuario:</strong> Solo gestiona su propio contenido<br>
+            <strong>Moderador:</strong> Puede editar artículos de todos los usuarios<br>
+            <strong>Administrador:</strong> Control total del sistema
+          </p>
+        </div>
+
+        <div class="bg-gray-50 rounded-lg p-4">
+          <h3 class="font-medium text-gray-900 mb-2">Información adicional</h3>
+          <p class="text-sm text-gray-600">ID: <%= @user.id %></p>
+          <p class="text-sm text-gray-600">Artículos: <%= @user.articles.count %></p>
+          <p class="text-sm text-gray-600">Creado: <%= @user.created_at.strftime("%d/%m/%Y %H:%M") %></p>
+        </div>
+
+        <div class="flex gap-4">
+          <%= form.submit "Guardar Cambios", class: 'bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition cursor-pointer' %>
+          <%= link_to 'Cancelar', admin_users_path, class: 'bg-gray-200 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-300 transition' %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<style>
+  .container {
+    max-width: 1200px;
+  }
+</style>
